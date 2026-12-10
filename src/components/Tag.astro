@@ -1,0 +1,12 @@
+---
+interface Props { kind?: 'sample' | 'draft' | 'members' | 'public' | 'paid' | 'plain' | 'solid'; label?: string }
+const { kind = 'plain', label } = Astro.props;
+const text = label ?? ({ sample: 'Sample', draft: 'Draft copy', members: 'Members only', public: 'Public', paid: 'Paid course', plain: '', solid: '' } as const)[kind];
+const cls = { sample: 'tag--sample', draft: 'tag--sample', members: 'tag--members', paid: 'tag--members', public: '', plain: '', solid: 'tag--solid' }[kind];
+---
+<span class:list={['tag', cls]}>
+  {(kind === 'members' || kind === 'paid') && (
+    <svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><path d="M1 5h7v5H1zM2.5 5V3a2 2 0 014 0v2" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+  )}
+  {text}<slot />
+</span>

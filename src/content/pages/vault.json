@@ -1,0 +1,21 @@
+{
+  "intro": "The Vault will be the members area of Innovator Race Cars.",
+  "planned": [
+    {
+      "title": "Full video library",
+      "text": "Every public video plus members-only sessions, organized by topic."
+    },
+    {
+      "title": "Academy courses",
+      "text": "Structured courses with lessons you can work through in order and pick up where you left off."
+    },
+    {
+      "title": "Downloads",
+      "text": "Setup sheets, worksheets and reference material that go with the videos."
+    }
+  ],
+  "plans": [
+    "Monthly membership",
+    "Annual membership"
+  ]
+}

@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import Photo from '@/components/Photo.astro';
+import Tag from '@/components/Tag.astro';
+import CtaBand from '@/components/CtaBand.astro';
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(services.map(async (s) => ({ s, Content: (await render(s)).Content })));
+---
+<Base title="Services" description="Chassis setup, shock service, spring checking, front-end geometry, rear suspension and setup consultation from Innovator Race Cars.">
+  <PageHead kicker="Services" title="What we work on" intro="Six areas, one aim: a car that is measured, repeatable and understood by the person driving it." />
+
+  <nav class="jump" aria-label="Services on this page">
+    <div class="wrap"><ul class="filters">{services.map((s) => <li><a href={`#${s.id}`}>{s.data.title}</a></li>)}</ul></div>
+  </nav>
+
+  {rendered.map(({ s, Content }, i) => (
+    <section class:list={['section svcrow', i % 2 ? 'on-paper' : '']} id={s.id}>
+      <div class:list={['wrap split', i % 2 ? 'split--rev' : '']}>
+        <div class:list={['svcrow__text stack', { 'svcrow__text--second': i % 2 }]} style="--gap:1.5rem">
+          <p class="kicker"><b>{String(i + 1).padStart(2, '0')}</b><span>Service</span>{s.data.sample && <Tag kind="draft" />}</p>
+          <h2 class="h1 svcrow__title">{s.data.title}</h2>
+          <p class="lede">{s.data.summary}</p>
+          <div class="prose"><Content /></div>
+          <a class="btn" href={`/consultation/?service=${encodeURIComponent(s.data.title)}`}>Ask about {s.data.title.toLowerCase()}</a>
+        </div>
+        <div class="stack" style="--gap:2rem">
+          <Photo photo={s.data.photo} ratio={i % 3 === 0 ? '4 / 5' : '4 / 3'} sizes="(min-width: 820px) 55vw, 100vw" />
+          {s.data.covers.length > 0 && (
+            <div>
+              <p class="label faint">What it covers</p>
+              <ul class="ticks">{s.data.covers.map((c) => <li>{c}</li>)}</ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  ))}
+  <CtaBand title="Not sure which one you need?" text="Most people are not. Describe what the car is doing and we will point you to the right starting place." />
+</Base>
+<style>
+  .jump { border-bottom: 1px solid var(--rule); padding: 16px 0; }
+  .svcrow__title { font-size: clamp(2.4rem, 5.4vw, 4.75rem); }
+  .svcrow .label { margin-bottom: 4px; display: block; }
+  @media (min-width: 821px) { .svcrow__text--second { order: 2; } }
+</style>

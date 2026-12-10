@@ -1,0 +1,65 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import VideoCard from '@/components/VideoCard.astro';
+import MediaNav from '@/components/MediaNav.astro';
+import AccessFilter from '@/components/AccessFilter.astro';
+import { videoCategories } from '@/content.config';
+const videos = await getCollection('videos');
+const featured = videos.filter((v) => v.data.featured).slice(0, 3);
+const groups = videoCategories.map((c) => ({ ...c, items: videos.filter((v) => v.data.category === c.slug) })).filter((g) => g.items.length);
+---
+<Base title="Media" description="The Innovator Race Cars video library: tech tips, shock technology, chassis and setup, race night, shop videos, interviews and product demonstrations.">
+  <PageHead kicker="Media" title="Video library" intro="Tech tips, shock and chassis explanations, and what goes on in the shop and at the track." />
+  <section class="section section--tight toolbar">
+    <div class="wrap stack"><MediaNav /></div>
+  </section>
+
+  <section class="section same">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>Start here</b></p><h2 class="h2">Featured</h2></div></div>
+      <div class="grid cols-3">{featured.map((v) => <VideoCard video={v} />)}</div>
+    </div>
+  </section>
+
+  <section class="section on-carbon lib">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>Library</b><span>{videos.length} videos</span></p><h2 class="h2">By topic</h2></div></div>
+      <AccessFilter />
+      {groups.map((g, i) => (
+        <section class="group" aria-labelledby={`g-${g.slug}`}>
+          <div class="group__head">
+            <h3 class="h3" id={`g-${g.slug}`}><span class="mono faint">{String(i + 1).padStart(2, '0')}</span>{g.label}</h3>
+            <a class="arrow" href={`/media/${g.slug}/`}>View all<span class="sr-only"> {g.label}</span></a>
+          </div>
+          <ul class="grid cols-4" data-filter-list>{g.items.map((v) => <li data-access={v.data.access}><VideoCard video={v} /></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .toolbar { border-bottom: 1px solid var(--rule); }
+  .group { padding-top: clamp(36px, 4vw, 56px); }
+  .group__head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; margin-bottom: 24px; border-bottom: 1px solid var(--rule); }
+  .group__head h3 { display: flex; gap: 14px; align-items: baseline; }
+</style>
+<script>
+  // One access filter drives every category list on this page.
+  const group = document.querySelector<HTMLElement>('.lib [data-filter-group]');
+  group?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
+    if (!btn) return;
+    group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll<HTMLElement>('.lib .group').forEach((section) => {
+      let shown = 0;
+      section.querySelectorAll<HTMLElement>('[data-filter-list] > li').forEach((li) => {
+        const match = btn.dataset.filter === '*' || li.dataset.access === btn.dataset.filter;
+        li.hidden = !match;
+        if (match) shown++;
+      });
+      section.hidden = shown === 0;
+    });
+  });
+</script>

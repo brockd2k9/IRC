@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /login/
+Disallow: /shop/cart/
+
+Sitemap: https://www.innovatorracecars.com/sitemap-index.xml

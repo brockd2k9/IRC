@@ -1,0 +1,32 @@
+{
+  "name": "Innovator Race Cars",
+  "description": "Chassis setup, shock and spring work, and setup help for dirt racers.",
+  "phone": "912-548-5957",
+  "email": "",
+  "address": {
+    "street": "",
+    "city": "",
+    "region": "",
+    "postal": ""
+  },
+  "hours": "",
+  "social": [
+    {
+      "platform": "Facebook",
+      "url": "https://www.facebook.com/share/19pUTP8wkW/"
+    },
+    {
+      "platform": "Instagram",
+      "url": ""
+    },
+    {
+      "platform": "TikTok",
+      "url": ""
+    },
+    {
+      "platform": "YouTube",
+      "url": ""
+    }
+  ],
+  "showPreviewNotice": true
+}

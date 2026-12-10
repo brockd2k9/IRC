@@ -1,0 +1,11 @@
+{
+  "name": "Team member",
+  "role": "Role",
+  "bio": "",
+  "order": 2,
+  "photo": {
+    "alt": "",
+    "brief": "Portrait"
+  },
+  "placeholder": true
+}

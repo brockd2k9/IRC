@@ -1,0 +1,11 @@
+{
+  "title": "Sample: product demonstration",
+  "category": "product-demonstrations",
+  "access": "public",
+  "thumbnail": {
+    "alt": "",
+    "brief": "Video thumbnail"
+  },
+  "sample": true,
+  "summary": "Demonstration entry."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Sample: members-only setup session",
+  "category": "chassis-and-setup",
+  "access": "members",
+  "thumbnail": {
+    "alt": "",
+    "brief": "Video thumbnail"
+  },
+  "sample": true,
+  "summary": "Demonstration entry."
+}

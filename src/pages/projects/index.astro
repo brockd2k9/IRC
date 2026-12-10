@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+const projects = (await getCollection('projects')).sort((a, b) => +(b.data.date ?? 0) - +(a.data.date ?? 0));
+const categories = [...new Set(projects.map((p) => p.data.category))].sort();
+const hasSamples = projects.some((p) => p.data.sample);
+---
+<Base title="Projects" description="Cars and jobs that have been through the Innovator Race Cars shop, with before-and-after photos and notes on the work.">
+  <PageHead kicker="Projects" title="Work through the shop" intro="Cars we have had in the shop: what came in, what we found and what went back out." />
+  <section class="section on-paper">
+    <div class="wrap">
+      <div class="bar">
+        <div class="filters" role="group" aria-label="Filter projects by category" data-filter-group>
+          <button type="button" aria-pressed="true" data-filter="*">All<span class="count">{projects.length}</span></button>
+          {categories.map((c) => <button type="button" aria-pressed="false" data-filter={c}>{c}<span class="count">{projects.filter((p) => p.data.category === c).length}</span></button>)}
+        </div>
+        {hasSamples && <p class="mono faint">Entries marked Sample are demonstration content</p>}
+      </div>
+      <ul class="gallery" data-filter-list>
+        {projects.map((p, i) => <li data-category={p.data.category}><ProjectCard project={p} ratio={i % 3 === 0 ? '4 / 5' : '4 / 3'} /></li>)}
+      </ul>
+      <p class="muted" data-filter-empty hidden>No projects in this category yet.</p>
+    </div>
+  </section>
+  <CtaBand title="Have a car that needs work?" />
+</Base>
+<style>
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 28px; margin-bottom: 40px; border-bottom: 1px solid var(--rule-strong); }
+  .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 5vw, 72px) clamp(24px, 4vw, 64px); align-items: start; }
+  .gallery li:nth-child(even) { margin-top: clamp(0px, 7vw, 110px); }
+  @media (max-width: 640px) { .gallery { grid-template-columns: minmax(0, 1fr); } .gallery li:nth-child(even) { margin-top: 0; } }
+</style>
+<script>
+  import '@/scripts/filter.ts';
+</script>

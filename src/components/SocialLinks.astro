@@ -1,0 +1,24 @@
+---
+import { getSite } from '@/lib/site';
+interface Props { showUnlinked?: boolean }
+const { showUnlinked = true } = Astro.props;
+const site = await getSite();
+---
+<ul class="social">
+  {site.social.map((s) =>
+    s.url ? (
+      <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.platform}<span class="sr-only"> (opens in a new tab)</span></a></li>
+    ) : (
+      showUnlinked && <li class="social__off"><span>{s.platform}</span> <span class="mono">link not added</span></li>
+    ),
+  )}
+</ul>
+<style>
+  .social { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+  .social li { border-bottom: 1px solid var(--rule); }
+  .social a, .social__off { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; text-decoration: none; font-stretch: 78%; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .social a::after { content: '↗'; font-family: var(--font-mono); color: var(--fg-faint); }
+  .social a:hover::after { color: var(--accent); }
+  .social__off { color: var(--fg-faint); }
+  .social__off .mono { font-size: 0.62rem; font-weight: 400; }
+</style>

@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from './Photo.astro';
+import Tag from './Tag.astro';
+interface Props { project: CollectionEntry<'projects'>; ratio?: string; index?: number }
+const { project, ratio = '4 / 3', index } = Astro.props;
+const p = project.data;
+---
+<a class="card pcard" href={`/projects/${project.id}/`}>
+  <Photo photo={p.cover} ratio={ratio} />
+  <div class="card__meta">
+    <span class="mono faint">{index !== undefined && <>{String(index + 1).padStart(2, '0')} / </>}{p.category}</span>
+    {p.sample && <Tag kind="sample" />}
+  </div>
+  <h3 class="h3 card__title">{p.title}</h3>
+  <p>{p.summary}</p>
+</a>

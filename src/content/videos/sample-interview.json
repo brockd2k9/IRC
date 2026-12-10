@@ -1,0 +1,11 @@
+{
+  "title": "Sample: driver interview",
+  "category": "interviews",
+  "access": "public",
+  "thumbnail": {
+    "alt": "",
+    "brief": "Video thumbnail"
+  },
+  "sample": true,
+  "summary": "Demonstration entry."
+}

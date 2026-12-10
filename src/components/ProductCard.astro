@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from './Photo.astro';
+import Tag from './Tag.astro';
+import { fmtPrice } from '@/lib/site';
+interface Props { product: CollectionEntry<'products'> }
+const { product } = Astro.props;
+const p = product.data;
+---
+<a class="card" href={`/shop/${product.id}/`} data-category={p.category}>
+  <Photo photo={p.photo} ratio="1 / 1" label="Product photo" sizes="(min-width: 1000px) 25vw, 50vw" />
+  <div class="card__meta">
+    <span class="mono faint">{p.category}</span>
+    {p.sample && <Tag kind="sample" />}
+  </div>
+  <h3 class="h4 card__title">{p.title}</h3>
+  <p class="mono">{fmtPrice(p.priceCents)}</p>
+</a>

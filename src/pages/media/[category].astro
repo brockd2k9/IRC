@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import VideoCard from '@/components/VideoCard.astro';
+import MediaNav from '@/components/MediaNav.astro';
+import AccessFilter from '@/components/AccessFilter.astro';
+import { videoCategories } from '@/content.config';
+export function getStaticPaths() {
+  return videoCategories.map((category) => ({ params: { category: category.slug }, props: { category } }));
+}
+const { category } = Astro.props;
+const videos = await getCollection('videos', (v) => v.data.category === category.slug);
+---
+<Base title={`${category.label} videos`} description={`${category.label} videos from Innovator Race Cars.`}>
+  <PageHead kicker="Media" title={category.label} crumb={{ href: '/media/', label: 'Video library' }} intro={`${videos.length} ${videos.length === 1 ? 'video' : 'videos'} in this category.`} />
+  <section class="section section--tight toolbar"><div class="wrap"><MediaNav current={category.slug} /></div></section>
+  <section class="section same">
+    <div class="wrap stack" style="--gap:2rem">
+      <AccessFilter />
+      {videos.length ? (
+        <ul class="grid cols-3" data-filter-list>{videos.map((v) => <li data-access={v.data.access}><VideoCard video={v} /></li>)}</ul>
+      ) : null}
+      <p class="muted" data-filter-empty hidden={videos.length > 0}>No videos here yet.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .toolbar { border-bottom: 1px solid var(--rule); }
+</style>
+<script>
+  import '@/scripts/filter.ts';
+</script>

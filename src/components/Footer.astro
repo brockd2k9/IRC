@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/brand/logo-car.png';
+import { nav, getSite, telHref } from '@/lib/site';
+import SocialLinks from './SocialLinks.astro';
+import Newsletter from './Newsletter.astro';
+interface Props { newsletter?: boolean }
+const { newsletter = true } = Astro.props;
+const site = await getSite();
+const year = new Date().getFullYear();
+const half = Math.ceil(nav.length / 2);
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="/" aria-label={`${site.name} home`}><Image src={logo} alt={site.name} width={520} densities={[1, 2]} loading="eager" /></a>
+      </div>
+      <div class="foot-cta">
+        <p class="kicker"><b>Shop line</b></p>
+        <a class="foot-phone" href={telHref(site.phone)}>{site.phone}</a>
+        <div class="btn-row">
+          <a class="btn" href="/consultation/">Request a consultation</a>
+          <a class="btn btn--ghost" href="/contact/">Contact</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-grid">
+      <nav aria-label="Footer">
+        <p class="kicker">Site</p>
+        <div class="foot-nav">
+          <ul>{nav.slice(0, half).map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+          <ul>{nav.slice(half).map((n) => <li><a href={n.href}>{n.label}</a></li>)}<li><a href="/vault/">Join the Vault</a></li><li><a href="/login/">Member Login</a></li></ul>
+        </div>
+      </nav>
+      <div>
+        <p class="kicker">Follow</p>
+        <SocialLinks />
+      </div>
+      {newsletter ? (
+        <div>
+          <p class="kicker">Newsletter</p>
+          <p class="muted foot-note">New videos, course dates and shop news. No more than a couple of emails a month.</p>
+          <Newsletter id="footer-newsletter" />
+        </div>
+      ) : (
+        <div>
+          <p class="kicker">Work with us</p>
+          <p class="muted foot-note">Tell us about the car and what it is doing. We will tell you what we would check first.</p>
+          <a class="arrow" href="/consultation/">Start a consultation</a>
+        </div>
+      )}
+    </div>
+    <div class="foot-legal mono">
+      <span>© {year} {site.name}</span>
+      <a href={telHref(site.phone)}>{site.phone}</a>
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer { background: #000; border-top: 1px solid var(--rule); padding: clamp(48px, 6vw, 88px) 0 28px; }
+  .foot-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; padding-bottom: clamp(36px, 5vw, 64px); border-bottom: 1px solid var(--rule-strong); }
+  .foot-brand { background: #5f5f63; padding: clamp(18px, 2.4vw, 32px); max-width: 560px; }
+  .foot-brand img { width: 100%; height: auto; }
+  .foot-phone { display: block; font-stretch: 62%; font-weight: 900; font-size: clamp(2.6rem, 6vw, 5rem); line-height: 0.9; text-decoration: none; margin: 10px 0 22px; letter-spacing: -0.01em; }
+  .foot-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: clamp(28px, 4vw, 72px); padding: clamp(36px, 5vw, 64px) 0; }
+  .foot-grid .kicker { margin-bottom: 16px; }
+  .foot-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .foot-nav a { display: block; padding: 6px 0; text-decoration: none; color: var(--fog); }
+  .foot-nav a:hover { color: var(--white); }
+  .foot-note { font-size: 0.95rem; margin-bottom: 16px; }
+    .foot-legal a { text-decoration: none; }
+  .foot-legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--rule); color: var(--ash); font-size: 0.66rem; }
+  @media (max-width: 900px) { .foot-top { grid-template-columns: minmax(0, 1fr); align-items: start; } .foot-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

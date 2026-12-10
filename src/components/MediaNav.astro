@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import { videoCategories } from '@/content.config';
+interface Props { current?: string }
+const { current } = Astro.props;
+const videos = await getCollection('videos');
+const n = (slug: string) => videos.filter((v) => v.data.category === slug).length;
+---
+<nav aria-label="Video categories">
+  <ul class="filters">
+    <li><a href="/media/" aria-current={!current ? 'page' : undefined}>All videos<span class="count">{videos.length}</span></a></li>
+    {videoCategories.map((c) => <li><a href={`/media/${c.slug}/`} aria-current={current === c.slug ? 'page' : undefined}>{c.label}<span class="count">{n(c.slug)}</span></a></li>)}
+  </ul>
+</nav>

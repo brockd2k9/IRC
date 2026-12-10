@@ -1,0 +1,35 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  type?: 'text' | 'email' | 'tel' | 'url' | 'number' | 'textarea' | 'select' | 'date';
+  required?: boolean;
+  options?: string[];
+  hint?: string;
+  autocomplete?: string;
+  full?: boolean;
+  placeholder?: string;
+  rows?: number;
+  maxlength?: number;
+  form: string;
+}
+const { name, label, type = 'text', required = false, options = [], hint, autocomplete, full = false, placeholder, rows = 6, maxlength, form } = Astro.props;
+const id = `${form}-${name}`;
+const describedby = [hint ? `${id}-hint` : '', `${id}-error`].filter(Boolean).join(' ');
+const common = { id, name, required, 'aria-describedby': describedby, autocomplete, placeholder };
+---
+<div class:list={['field', { 'field--full': full || type === 'textarea' }]}>
+  <label for={id}>{label}{required ? <span class="req" aria-hidden="true"> *</span> : <span class="faint"> (optional)</span>}</label>
+  {type === 'textarea' ? (
+    <textarea {...common} rows={rows} maxlength={maxlength ?? 4000}></textarea>
+  ) : type === 'select' ? (
+    <select {...common}>
+      <option value="">Select…</option>
+      {options.map((o) => <option value={o}>{o}</option>)}
+    </select>
+  ) : (
+    <input {...common} type={type} maxlength={maxlength ?? 200} inputmode={type === 'tel' ? 'tel' : undefined} />
+  )}
+  {hint && <p class="hint" id={`${id}-hint`}>{hint}</p>}
+  <p class="error" id={`${id}-error`} aria-live="polite"></p>
+</div>

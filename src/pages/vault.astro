@@ -1,0 +1,58 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SiteForm from '@/components/SiteForm.astro';
+import Field from '@/components/Field.astro';
+import { getPage } from '@/lib/site';
+const page = await getPage('vault');
+---
+<Base title="Join the Vault" description="The Innovator Race Cars Vault: the members area with the full video library, Academy courses and downloads. Join the list to hear when it opens.">
+  <PageHead kicker="The Vault" title="The Innovator Race Cars Vault" intro={page.intro} />
+  <section class="status">
+    <div class="wrap"><p class="mono"><strong>Status:</strong> in development. Membership, sign-in and payment are not live. Nothing on this page takes payment.</p></div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>01</b><span>Planned</span></p><h2 class="h2">What members will get</h2></div></div>
+      <ol class="grid cols-3 planned">
+        {page.planned.map((p: any, i: number) => (
+          <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><h3 class="h3">{p.title}</h3><p class="muted">{p.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-paper">
+    <div class="wrap split">
+      <div class="stack" style="--gap:1.75rem">
+        <p class="kicker"><b>02</b><span>Membership plans</span></p>
+        <h2 class="h2">Monthly and annual</h2>
+        <p class="muted measure">Two plans are planned. Pricing will be published here when membership opens. Some videos will always stay free.</p>
+        <ul class="rows">
+          {page.plans.map((p: string) => (
+            <li class="row plan"><h3 class="h3">{p}</h3><span class="mono faint">Price to be announced</span></li>
+          ))}
+          <li class="row plan"><h3 class="h3">Free videos</h3><span class="mono faint">No account needed</span></li>
+        </ul>
+      </div>
+      <div class="join" id="join">
+        <h2 class="h3">Join the list</h2>
+        <p class="muted">Leave your email and we will tell you when the Vault opens. One email, no account created.</p>
+        <SiteForm name="vault-waitlist" submit="Join the Vault list" note="We only use this to tell you when membership opens.">
+          <Field form="vault" name="name" label="Name" required autocomplete="name" full />
+          <Field form="vault" name="email" label="Email" type="email" required autocomplete="email" full />
+          <Field form="vault" name="interest" label="Most interested in" type="select" full options={['Video library', 'Academy courses', 'Downloads and setup sheets', 'All of it']} />
+        </SiteForm>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .status { background: var(--magenta); color: #000; padding: 14px 0; }
+  .status p { margin: 0; font-size: 0.7rem; }
+  .planned li { border-top: 1px solid var(--rule-strong); padding-top: 18px; display: grid; gap: 14px; align-content: start; }
+  .planned .mono { color: var(--accent); }
+  .plan { grid-template-columns: minmax(0, 1fr) auto; }
+  .join { display: grid; gap: 16px; border: 1px solid var(--rule-strong); padding: clamp(20px, 3vw, 40px); background: var(--white); }
+</style>

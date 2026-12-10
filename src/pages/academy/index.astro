@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import Photo from '@/components/Photo.astro';
+import Tag from '@/components/Tag.astro';
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const statusLabel = { 'in-development': 'In production', planned: 'Planned', open: 'Open for enrollment' } as const;
+---
+<Base title="Innovator Academy" description="Innovator Academy: structured courses on chassis geometry, shocks and race car setup from Innovator Race Cars.">
+  <PageHead kicker="Innovator Academy" title="Innovator Academy" intro="Structured courses for racers who want to understand why the car does what it does, taught the way we work in the shop." />
+
+  <section class="section on-paper">
+    <div class="wrap split">
+      <div class="stack">
+        <p class="kicker"><b>01</b><span>How it works</span></p>
+        <h2 class="h2">Courses, modules, lessons</h2>
+        <p class="notice"><span class="label">Status</span>The Academy is being built. Enrollment, lesson playback and progress tracking are not live yet. You can join the list for any course below.</p>
+      </div>
+      <ol class="how">
+        <li><span class="mono">Course</span><div><h3 class="h4">One subject, start to finish</h3><p class="muted">Each course covers a single subject in order, from the fundamentals to the fine detail.</p></div></li>
+        <li><span class="mono">Module</span><div><h3 class="h4">A handful of related lessons</h3><p class="muted">Modules group lessons so you can stop at a sensible point and pick up again later.</p></div></li>
+        <li><span class="mono">Lesson</span><div><h3 class="h4">One idea, shown on a real car</h3><p class="muted">Each lesson is a video with any worksheet or download it needs. Some lessons are free previews.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>02</b><span>Catalog</span></p><h2 class="h2">Courses</h2></div></div>
+      <ul class="catalog">
+        {courses.map((c, i) => {
+          const lessons = c.data.modules.reduce((n, m) => n + m.lessons.length, 0);
+          return (
+            <li>
+              <a class="course" href={`/academy/${c.id}/`}>
+                <Photo photo={c.data.photo} ratio="16 / 10" label="Course cover" sizes="(min-width: 820px) 34vw, 100vw" />
+                <div class="course__body">
+                  <div class="tags">
+                    <Tag kind="solid" label={statusLabel[c.data.status]} />
+                    <Tag kind={c.data.access === 'public' ? 'public' : c.data.access} label={c.data.access === 'public' ? 'Free' : undefined} />
+                    {c.data.sample && <Tag kind="sample" />}
+                  </div>
+                  <h3 class="h2 card__title">{c.data.title}</h3>
+                  <p class="muted">{c.data.summary}</p>
+                  <p class="mono faint">{c.data.level}{lessons > 0 && ` · ${c.data.modules.length} modules · ${lessons} lessons`}{lessons === 0 && ' · Lesson list to be published'}</p>
+                </div>
+                <span class="mono course__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .how { border-top: 1px solid var(--rule-strong); }
+  .how li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .how .mono { color: var(--accent); padding-top: 4px; }
+  .how h3 { margin-bottom: 8px; }
+  .catalog { border-top: 1px solid var(--rule-strong); }
+  .course { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto; gap: clamp(20px, 3.4vw, 56px); padding: clamp(24px, 3vw, 44px) 0; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit; align-items: center; }
+  .course__body { display: grid; gap: 16px; }
+  .course:hover .card__title { color: var(--accent); }
+  .course__n { color: var(--ash); align-self: start; }
+  @media (max-width: 820px) { .course { grid-template-columns: minmax(0, 1fr); } .course__n { display: none; } }
+</style>

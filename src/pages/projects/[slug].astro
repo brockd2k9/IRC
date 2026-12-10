@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import Photo from '@/components/Photo.astro';
+import Tag from '@/components/Tag.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { fmtDate } from '@/lib/site';
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => +(b.data.date ?? 0) - +(a.data.date ?? 0));
+  return projects.map((project, i) => ({ params: { slug: project.id }, props: { project, next: projects[(i + 1) % projects.length] } }));
+}
+const { project, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+---
+<Base title={p.title} description={p.summary}>
+  <PageHead kicker={p.category} title={p.title} intro={p.summary} crumb={{ href: '/projects/', label: 'Projects' }} />
+  <section class="section section--tight">
+    <div class="wrap">
+      <Photo photo={p.cover} ratio="16 / 9" sizes="100vw" widths={[800, 1400, 2000, 2640]} loading="eager" />
+    </div>
+  </section>
+
+  <section class="section on-paper">
+    <div class="wrap split split--rev">
+      <div class="stack">
+        <div class="tags">{p.sample && <Tag kind="sample" label="Sample project" />}<Tag label={p.category} /></div>
+        <div class="prose"><Content /></div>
+      </div>
+      <aside aria-label="Project details">
+        <p class="label faint" style="margin-bottom:10px">Job sheet</p>
+        <dl class="dl">
+          {p.date && <><dt class="mono">Date</dt><dd>{fmtDate(p.date, { year: 'numeric', month: 'long' })}</dd></>}
+          {p.specs.map((s) => <><dt class="mono">{s.label}</dt><dd>{s.value}</dd></>)}
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>01</b><span>Comparison</span></p><h2 class="h2">Before and after</h2></div></div>
+      <div class="ba">
+        <figure><Photo photo={p.before} ratio="4 / 3" /><figcaption class="mono"><span class="ba__k">Before</span>{p.before.alt}</figcaption></figure>
+        <figure><Photo photo={p.after} ratio="4 / 3" /><figcaption class="mono"><span class="ba__k ba__k--after">After</span>{p.after.alt}</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  {p.gallery.length > 0 && (
+    <section class="section same">
+      <div class="wrap">
+        <div class="head"><div><p class="kicker"><b>02</b><span>Gallery</span></p><h2 class="h2">Detail</h2></div></div>
+        <ul class="grid cols-3">{p.gallery.map((g) => <li><Photo photo={g} ratio="1 / 1" sizes="(min-width: 1000px) 33vw, 100vw" /></li>)}</ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--tight on-carbon">
+    <div class="wrap nextp">
+      <p class="kicker"><span>Next project</span></p>
+      <a class="h2" href={`/projects/${next.id}/`}>{next.data.title} →</a>
+    </div>
+  </section>
+  <CtaBand title="Have a car that needs work?" />
+</Base>
+<style>
+  .ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .ba figcaption { display: flex; gap: 14px; }
+  .ba__k { color: var(--fg); }
+  .ba__k--after { color: var(--accent); }
+  @media (max-width: 640px) { .ba { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+  .nextp a { display: inline-block; margin-top: 12px; text-decoration: none; font-weight: 800; font-stretch: 68%; text-transform: uppercase; line-height: 0.94; }
+</style>

@@ -1,0 +1,38 @@
+---
+/**
+ * One photo slot. If the content entry has a `src` that exists in
+ * src/assets/uploads the image is resized and served as AVIF/WebP.
+ * Otherwise a clearly labelled placeholder is rendered, with the brief for
+ * what should be photographed.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  photo?: { src?: string; alt?: string; brief?: string };
+  ratio?: string;
+  sizes?: string;
+  widths?: number[];
+  loading?: 'lazy' | 'eager';
+  class?: string;
+  label?: string;
+}
+const { photo = {}, ratio = '4 / 3', sizes = '(min-width: 1000px) 50vw, 100vw', widths = [480, 800, 1200, 1800], loading = 'lazy', class: cls, label = 'Photo' } = Astro.props;
+
+const uploads = import.meta.glob<{ default: ImageMetadata }>('/src/assets/uploads/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}', { eager: true });
+const key = photo.src ? `/src/assets/uploads/${photo.src.split('/').pop()}` : '';
+const image = key && uploads[key] ? uploads[key].default : undefined;
+---
+{image ? (
+  <div class:list={['photo', cls]} style={`--ratio:${ratio}`}>
+    <Picture src={image} alt={photo.alt ?? ''} formats={['avif', 'webp']} widths={widths.filter((w) => w <= image.width).concat(image.width < widths[0] ? [image.width] : [])} sizes={sizes} loading={loading} decoding="async" />
+  </div>
+) : (
+  <div class:list={['photo photo--empty', cls]} style={`--ratio:${ratio}`} role="img" aria-label={`${label} placeholder${photo.brief ? `: ${photo.brief}` : ''}`}>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" fill="none" /></svg>
+    <div class="photo__label mono">
+      <span>{label} pending</span>
+      {photo.brief && <span class="brief">{photo.brief}</span>}
+    </div>
+  </div>
+)}

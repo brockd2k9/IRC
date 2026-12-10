@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import ProductCard from '@/components/ProductCard.astro';
+const products = await getCollection('products');
+const categories = [...new Set(products.map((p) => p.data.category))].sort();
+---
+<Base title="Shop" description="Innovator Race Cars merchandise: apparel, headwear and decals.">
+  <PageHead kicker="Shop" title="Shop" intro="Innovator Race Cars apparel, hats and decals." />
+  <section class="section">
+    <div class="wrap">
+      <p class="notice" style="margin-bottom:36px"><span class="label">Not yet configured</span><strong>Online ordering is not open.</strong> You can browse, build a cart and send it to us as an order request. Payment, shipping and stock levels will be connected in the next phase.</p>
+      <div class="bar">
+        <div class="filters" role="group" aria-label="Filter products by category" data-filter-group>
+          <button type="button" aria-pressed="true" data-filter="*">All<span class="count">{products.length}</span></button>
+          {categories.map((c) => <button type="button" aria-pressed="false" data-filter={c}>{c}<span class="count">{products.filter((p) => p.data.category === c).length}</span></button>)}
+        </div>
+        <a class="arrow" href="/shop/cart/">Cart (<span data-cart-count>0</span>)</a>
+      </div>
+      <ul class="grid cols-4" data-filter-list>
+        {products.map((p) => <li data-category={p.data.category}><ProductCard product={p} /></li>)}
+      </ul>
+      <p class="muted" data-filter-empty hidden>No products in this category yet.</p>
+    </div>
+  </section>
+</Base>
+<style>
+  .bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 28px; margin-bottom: 36px; border-bottom: 1px solid var(--rule-strong); }
+</style>
+<script>
+  import '@/scripts/filter.ts';
+</script>

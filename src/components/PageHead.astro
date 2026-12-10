@@ -1,0 +1,17 @@
+---
+interface Props { kicker: string; title: string; intro?: string; crumb?: { href: string; label: string } }
+const { kicker, title, intro, crumb } = Astro.props;
+---
+<section class="pagehead">
+  <div class="wrap">
+    <p class="kicker">
+      {crumb ? <a href={crumb.href}>← {crumb.label}</a> : <b>Innovator Race Cars</b>}
+      <span>/ {kicker}</span>
+    </p>
+    <div class="pagehead__grid">
+      <h1 class="h1">{title}</h1>
+      {intro && <p class="lede">{intro}</p>}
+      <slot />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,91 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+---
+<Base title="Cart" noindex>
+  <PageHead kicker="Shop" title="Your cart" crumb={{ href: '/shop/', label: 'Shop' }} />
+  <section class="section on-paper">
+    <div class="wrap cart">
+      <div>
+        <noscript><p class="notice">The cart needs JavaScript turned on in your browser.</p></noscript>
+        <p class="muted" data-cart-empty hidden>Your cart is empty. <a href="/shop/">Browse the shop</a></p>
+        <ul class="rows" data-cart-lines aria-live="polite"></ul>
+        <button class="arrow clear" type="button" data-cart-clear hidden>Empty cart</button>
+      </div>
+      <aside class="summary" aria-labelledby="sum-h">
+        <h2 class="h3" id="sum-h">Summary</h2>
+        <dl class="dl">
+          <dt class="mono">Items</dt><dd data-cart-count>0</dd>
+          <dt class="mono">Subtotal</dt><dd>Prices to be set</dd>
+          <dt class="mono">Shipping</dt><dd>Not yet configured</dd>
+        </dl>
+        <button class="btn btn--block" type="button" disabled aria-describedby="co-note">Checkout</button>
+        <p class="mono faint" id="co-note">Not yet configured: online payment is not connected, so checkout is switched off.</p>
+        <a class="btn btn--ghost btn--block" href="/contact/?topic=Merchandise%20order" data-cart-request>Send as an order request</a>
+        <p class="faint small">This opens the contact form with your cart listed in the message. Nothing is charged.</p>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .cart { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .summary { display: grid; gap: 16px; border: 1px solid var(--rule-strong); padding: clamp(20px, 2.4vw, 32px); background: var(--white); }
+  .summary p.mono { font-size: 0.66rem; }
+  .small { font-size: 0.85rem; }
+  .clear { margin-top: 24px; background: none; border-width: 0 0 1px; cursor: pointer; color: inherit; }
+  .clear::after { content: '×'; }
+  :global(.line) { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+  :global(.line h3 a) { text-decoration: none; }
+  :global(.line .qty) { display: inline-flex; border: 1px solid var(--rule-strong); }
+  :global(.line .qty button) { width: 40px; height: 40px; background: none; border: 0; cursor: pointer; font-size: 1.1rem; }
+  :global(.line .qty button:hover) { background: var(--ink); color: var(--white); }
+  :global(.line .qty output) { min-width: 40px; display: grid; place-items: center; font-family: var(--font-mono); font-size: 0.85rem; border-inline: 1px solid var(--rule); }
+  :global(.line .remove) { background: none; border: 0; cursor: pointer; text-decoration: underline; font-size: 0.9rem; color: var(--fg-muted); padding: 8px 0; }
+  @media (max-width: 820px) { .cart { grid-template-columns: minmax(0, 1fr); } :global(.line) { grid-template-columns: minmax(0, 1fr) auto; } :global(.line .remove) { grid-column: 1 / -1; justify-self: start; } }
+</style>
+<script>
+  import { read, setQty, clear } from '@/scripts/cart.ts';
+  const list = document.querySelector<HTMLElement>('[data-cart-lines]')!;
+  const empty = document.querySelector<HTMLElement>('[data-cart-empty]')!;
+  const clearBtn = document.querySelector<HTMLButtonElement>('[data-cart-clear]')!;
+  const request = document.querySelector<HTMLAnchorElement>('[data-cart-request]')!;
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, text = '') {
+    const node = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) => node.setAttribute(k, v));
+    if (text) node.textContent = text;
+    return node;
+  }
+  function paint() {
+    const lines = read();
+    list.innerHTML = '';
+    empty.hidden = lines.length > 0;
+    clearBtn.hidden = lines.length === 0;
+    request.setAttribute('aria-disabled', String(lines.length === 0));
+    lines.forEach((l, i) => {
+      const li = el('li', { class: 'row line' });
+      const info = el('div');
+      const h = el('h3', { class: 'h4' });
+      h.append(el('a', { href: `/shop/${l.slug}/` }, l.title));
+      info.append(h);
+      if (l.option) info.append(el('p', { class: 'mono faint' }, l.option));
+      const qty = el('div', { class: 'qty', role: 'group', 'aria-label': `Quantity for ${l.title}` });
+      const minus = el('button', { type: 'button', 'aria-label': 'Decrease quantity' }, '−');
+      const out = el('output', {}, String(l.qty));
+      const plus = el('button', { type: 'button', 'aria-label': 'Increase quantity' }, '+');
+      minus.addEventListener('click', () => setQty(i, l.qty - 1));
+      plus.addEventListener('click', () => setQty(i, l.qty + 1));
+      qty.append(minus, out, plus);
+      const remove = el('button', { type: 'button', class: 'remove' }, 'Remove');
+      remove.addEventListener('click', () => setQty(i, 0));
+      li.append(info, qty, remove);
+      list.append(li);
+    });
+    const message = lines.length ? 'I would like to order:\n' + lines.map((l) => `- ${l.qty} x ${l.title}${l.option ? ` (${l.option})` : ''}`).join('\n') : '';
+    request.href = `/contact/?topic=${encodeURIComponent('Merchandise order')}${message ? `&message=${encodeURIComponent(message)}` : ''}`;
+  }
+  request.addEventListener('click', (e) => { if (read().length === 0) e.preventDefault(); });
+  clearBtn.addEventListener('click', clear);
+  document.addEventListener('cart:change', paint);
+  paint();
+</script>

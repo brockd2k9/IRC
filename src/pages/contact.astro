@@ -1,0 +1,53 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SiteForm from '@/components/SiteForm.astro';
+import Field from '@/components/Field.astro';
+import SocialLinks from '@/components/SocialLinks.astro';
+import { getSite, telHref } from '@/lib/site';
+const site = await getSite();
+const a = site.address;
+const address = [a.street, [a.city, a.region].filter(Boolean).join(', '), a.postal].filter(Boolean).join(' · ');
+const f = 'contact';
+---
+<Base title="Contact" description={`Contact Innovator Race Cars. Call ${site.phone} or send a message.`}>
+  <PageHead kicker="Contact" title="Contact" intro="Questions about the shop, a video, merchandise or anything else. For help with a car, the consultation form gets you a better answer." />
+  <section class="section on-paper">
+    <div class="wrap layout">
+      <div>
+        <p class="kicker" style="margin-bottom:20px"><b>01</b><span>Send a message</span></p>
+        <SiteForm name="contact" submit="Send message">
+          <div class="form__grid">
+            <Field form={f} name="name" label="Name" required autocomplete="name" />
+            <Field form={f} name="email" label="Email" type="email" required autocomplete="email" />
+            <Field form={f} name="phone" label="Phone" type="tel" autocomplete="tel" />
+            <Field form={f} name="topic" label="Topic" type="select" options={['General question', 'Services', 'Merchandise order', 'Innovator Academy', 'The Vault', 'Media or press', 'Something else']} />
+            <Field form={f} name="message" label="Message" type="textarea" required />
+          </div>
+        </SiteForm>
+      </div>
+      <aside class="stack" style="--gap:2.5rem">
+        <div>
+          <p class="kicker" style="margin-bottom:12px"><b>02</b><span>Shop details</span></p>
+          <a class="phone" href={telHref(site.phone)}>{site.phone}</a>
+          <dl class="dl">
+            <dt class="mono">Email</dt><dd>{site.email ? <a href={`mailto:${site.email}`}>{site.email}</a> : <span class="faint">To be added</span>}</dd>
+            <dt class="mono">Address</dt><dd>{address || <span class="faint">To be added</span>}</dd>
+            <dt class="mono">Hours</dt><dd>{site.hours || <span class="faint">To be added</span>}</dd>
+          </dl>
+        </div>
+        <div>
+          <p class="kicker" style="margin-bottom:12px"><b>03</b><span>Social</span></p>
+          <SocialLinks />
+        </div>
+        <a class="btn btn--block" href="/consultation/">Need help with a car? Start a consultation</a>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .phone { display: block; font-stretch: 62%; font-weight: 900; font-size: clamp(2.6rem, 5vw, 4rem); line-height: 0.9; text-decoration: none; margin-bottom: 20px; }
+  .layout .btn--block { min-height: 60px; padding-block: 12px; text-align: center; height: auto; line-height: 1.2; }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>

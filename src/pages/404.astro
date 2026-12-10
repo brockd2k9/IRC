@@ -1,0 +1,17 @@
+---
+import Base from '@/layouts/Base.astro';
+import { nav } from '@/lib/site';
+---
+<Base title="Page not found" noindex>
+  <section class="section nf">
+    <div class="wrap stack" style="--gap:2rem">
+      <p class="kicker"><b>404</b><span>Page not found</span></p>
+      <h1 class="display">Off the track.</h1>
+      <p class="lede">That page does not exist, or it has moved. Try one of these instead.</p>
+      <ul class="filters">{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .nf { min-height: 60vh; }
+</style>

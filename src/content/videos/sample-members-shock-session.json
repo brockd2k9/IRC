@@ -1,0 +1,11 @@
+{
+  "title": "Sample: members-only shock session",
+  "category": "shock-technology",
+  "access": "members",
+  "thumbnail": {
+    "alt": "",
+    "brief": "Video thumbnail"
+  },
+  "sample": true,
+  "summary": "Demonstration entry."
+}

@@ -1,0 +1,25 @@
+{
+  "name": "innovator-race-cars",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "cms": "decap-server",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "decap-server": "^3.12.0"
+  }
+}

@@ -1,0 +1,321 @@
+# Site admin (Decap CMS). Every collection here matches src/content.config.ts.
+#
+# NOT YET CONFIGURED: the production login. Pick one before launch:
+#   - Netlify hosting:  backend name "git-gateway" + enable Netlify Identity
+#   - Any other host:   backend name "github" + an OAuth app / proxy
+# Until then the admin works on a developer machine with:  npm run cms   (then open /admin/)
+backend:
+  name: github
+  repo: brockd2k9/IRC
+  branch: main
+local_backend: true
+
+site_url: https://www.innovatorracecars.com
+media_folder: src/assets/uploads
+public_folder: /src/assets/uploads
+publish_mode: editorial_workflow
+
+photo: &photo
+  widget: object
+  required: false
+  collapsed: true
+  fields:
+    - { label: Image, name: src, widget: image, required: false }
+    - { label: Description for screen readers (alt text), name: alt, widget: string, required: false }
+    - { label: Photo brief (shown on the placeholder until an image is added), name: brief, widget: string, required: false }
+sample: &sample { label: Sample / demonstration entry, name: sample, widget: boolean, default: false, hint: Shows a "Sample" label on the site. Switch off for real content. }
+body: &body { label: Body, name: body, widget: markdown }
+
+collections:
+  - name: settings
+    label: Site settings
+    files:
+      - name: site
+        label: Business details and social links
+        file: src/content/settings/site.json
+        fields:
+          - { label: Business name, name: name, widget: string }
+          - { label: Short description (search engines), name: description, widget: text }
+          - { label: Phone, name: phone, widget: string }
+          - { label: Email, name: email, widget: string, required: false }
+          - label: Address
+            name: address
+            widget: object
+            fields:
+              - { label: Street, name: street, widget: string, required: false }
+              - { label: City, name: city, widget: string, required: false }
+              - { label: State, name: region, widget: string, required: false }
+              - { label: ZIP, name: postal, widget: string, required: false }
+          - { label: Opening hours, name: hours, widget: string, required: false }
+          - label: Social links
+            name: social
+            widget: list
+            fields:
+              - { label: Platform, name: platform, widget: string }
+              - { label: Link, name: url, widget: string, required: false }
+          - { label: Show the "preview build" banner, name: showPreviewNotice, widget: boolean, default: false }
+
+  - name: pages
+    label: Pages
+    files:
+      - name: home
+        label: Home
+        file: src/content/pages/home.json
+        fields:
+          - { label: Hero small line, name: heroKicker, widget: string }
+          - { label: Hero headline, name: heroHeading, widget: string }
+          - { label: Hero text, name: heroText, widget: text }
+          - { <<: *photo, label: Hero photo, name: heroPhoto }
+          - { label: Intro heading, name: introHeading, widget: string }
+          - { label: Intro paragraphs, name: introText, widget: list, field: { label: Paragraph, name: paragraph, widget: text } }
+          - { <<: *photo, label: Intro photo, name: introPhoto }
+          - { label: Vault heading, name: vaultHeading, widget: string }
+          - { label: Vault text, name: vaultText, widget: text }
+      - name: about
+        label: About
+        file: src/content/pages/about.json
+        fields:
+          - { label: Intro, name: intro, widget: text }
+          - { <<: *photo, label: Main photo, name: photo }
+          - label: History
+            name: history
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Still a placeholder, name: placeholder, widget: boolean }
+              - { label: Paragraphs, name: text, widget: list, field: { label: Paragraph, name: paragraph, widget: text } }
+          - label: Philosophy
+            name: philosophy
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Still a placeholder, name: placeholder, widget: boolean }
+              - label: Points
+                name: points
+                widget: list
+                fields: [{ label: Title, name: title, widget: string }, { label: Text, name: text, widget: text }]
+          - label: Experience
+            name: experience
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Still a placeholder, name: placeholder, widget: boolean }
+              - { label: Paragraphs, name: text, widget: list, field: { label: Paragraph, name: paragraph, widget: text } }
+      - name: vault
+        label: Vault
+        file: src/content/pages/vault.json
+        fields:
+          - { label: Intro, name: intro, widget: text }
+          - label: Planned features
+            name: planned
+            widget: list
+            fields: [{ label: Title, name: title, widget: string }, { label: Text, name: text, widget: text }]
+          - { label: Plans, name: plans, widget: list, field: { label: Plan, name: plan, widget: string } }
+      - name: sponsor
+        label: Sponsor Us
+        file: src/content/pages/sponsor.json
+        fields:
+          - { label: Intro, name: intro, widget: text }
+          - label: Why partner
+            name: why
+            widget: list
+            fields: [{ label: Title, name: title, widget: string }, { label: Text, name: text, widget: text }]
+          - label: Opportunities
+            name: opportunities
+            widget: list
+            fields: [{ label: Title, name: title, widget: string }, { label: Text, name: text, widget: text }]
+          - { label: Benefits, name: benefits, widget: list, field: { label: Benefit, name: benefit, widget: string } }
+          - { label: Note, name: note, widget: text }
+
+  - name: services
+    label: Services
+    folder: src/content/services
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: One-line summary, name: summary, widget: string }
+      - { label: Order, name: order, widget: number, value_type: int, default: 10 }
+      - { label: Show on home page, name: featured, widget: boolean, default: false }
+      - { label: What it covers, name: covers, widget: list, field: { label: Item, name: item, widget: string } }
+      - { <<: *photo, label: Photo, name: photo }
+      - { <<: *sample, label: Draft copy (not yet approved) }
+      - *body
+
+  - name: projects
+    label: Projects
+    folder: src/content/projects
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Category, name: category, widget: string, hint: 'For example: Chassis, Shocks, Fabrication' }
+      - { label: Date, name: date, widget: datetime, time_format: false, format: YYYY-MM-DD, required: false }
+      - { label: Show on home page, name: featured, widget: boolean, default: false }
+      - { <<: *photo, label: Cover photo, name: cover }
+      - { <<: *photo, label: Before photo, name: before }
+      - { <<: *photo, label: After photo, name: after }
+      - label: Gallery
+        name: gallery
+        widget: list
+        required: false
+        fields:
+          - { label: Image, name: src, widget: image, required: false }
+          - { label: Alt text, name: alt, widget: string, required: false }
+          - { label: Photo brief, name: brief, widget: string, required: false }
+      - label: Job sheet
+        name: specs
+        widget: list
+        required: false
+        fields: [{ label: Label, name: label, widget: string }, { label: Value, name: value, widget: string }]
+      - *sample
+      - *body
+
+  - name: videos
+    label: Videos
+    folder: src/content/videos
+    extension: json
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Summary, name: summary, widget: text, required: false }
+      - label: Category
+        name: category
+        widget: select
+        options:
+          - { label: Tech Tips, value: tech-tips }
+          - { label: Shock Technology, value: shock-technology }
+          - { label: Chassis and Setup, value: chassis-and-setup }
+          - { label: Race Night, value: race-night }
+          - { label: Shop Videos, value: shop-videos }
+          - { label: Interviews, value: interviews }
+          - { label: Product Demonstrations, value: product-demonstrations }
+      - { label: Access, name: access, widget: select, options: [{ label: Public, value: public }, { label: Members only, value: members }], default: public }
+      - { label: Watch link, name: url, widget: string, required: false, hint: 'Full link to the video on YouTube, Facebook or TikTok' }
+      - { label: Length, name: duration, widget: string, required: false, hint: 'For example 4:32' }
+      - { label: Date, name: date, widget: datetime, time_format: false, format: YYYY-MM-DD, required: false }
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { <<: *photo, label: Thumbnail, name: thumbnail }
+      - *sample
+
+  - name: courses
+    label: Academy courses
+    folder: src/content/courses
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Status, name: status, widget: select, options: [{ label: In production, value: in-development }, { label: Planned, value: planned }, { label: Open for enrollment, value: open }] }
+      - { label: Access, name: access, widget: select, options: [{ label: Free, value: public }, { label: Vault members, value: members }, { label: Paid course, value: paid }] }
+      - { label: Level, name: level, widget: string, required: false }
+      - { label: Order, name: order, widget: number, value_type: int, default: 10 }
+      - label: Modules
+        name: modules
+        widget: list
+        required: false
+        fields:
+          - { label: Module title, name: title, widget: string }
+          - label: Lessons
+            name: lessons
+            widget: list
+            fields: [{ label: Lesson title, name: title, widget: string }, { label: Free preview, name: preview, widget: boolean, default: false }]
+      - { <<: *photo, label: Cover photo, name: photo }
+      - *sample
+      - *body
+
+  - name: events
+    label: Events
+    folder: src/content/events
+    create: true
+    slug: '{{year}}-{{month}}-{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Summary, name: summary, widget: text, required: false }
+      - { label: Starts, name: start, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss[Z]', picker_utc: true, hint: Enter the local time at the venue }
+      - { label: Ends, name: end, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ss[Z]', picker_utc: true, required: false }
+      - { label: Venue, name: venue, widget: string, required: false }
+      - { label: City, name: city, widget: string, required: false }
+      - { label: State, name: region, widget: string, required: false }
+      - { label: Type, name: type, widget: select, options: [Race, Clinic, Shop, Show, Other], default: Race }
+      - { label: Event website, name: url, widget: string, required: false }
+      - { <<: *photo, label: Photo, name: photo }
+      - *sample
+      - *body
+
+  - name: products
+    label: Shop products
+    folder: src/content/products
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Category, name: category, widget: string }
+      - { label: Price in cents, name: priceCents, widget: number, value_type: int, required: false, hint: '2500 = $25.00. Leave empty until pricing is set.' }
+      - label: Options
+        name: options
+        widget: list
+        required: false
+        fields:
+          - { label: Option name, name: name, widget: string }
+          - { label: Choices, name: values, widget: list, field: { label: Choice, name: value, widget: string } }
+      - { label: Show on home page, name: featured, widget: boolean, default: false }
+      - { label: Available, name: available, widget: boolean, default: false }
+      - { <<: *photo, label: Main photo, name: photo }
+      - label: More photos
+        name: gallery
+        widget: list
+        required: false
+        fields:
+          - { label: Image, name: src, widget: image, required: false }
+          - { label: Alt text, name: alt, widget: string, required: false }
+          - { label: Photo brief, name: brief, widget: string, required: false }
+      - *sample
+      - *body
+
+  - name: sponsors
+    label: Sponsors
+    folder: src/content/sponsors
+    extension: json
+    create: true
+    slug: '{{slug}}'
+    identifier_field: name
+    fields:
+      - { label: Name, name: name, widget: string }
+      - { label: Website, name: url, widget: string, required: false }
+      - { label: Level, name: tier, widget: string, required: false }
+      - { <<: *photo, label: Logo, name: logo }
+      - { label: Order, name: order, widget: number, value_type: int, default: 10 }
+      - *sample
+
+  - name: articles
+    label: Articles
+    folder: src/content/articles
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Date, name: date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { label: Access, name: access, widget: select, options: [{ label: Public, value: public }, { label: Members only, value: members }], default: public }
+      - { <<: *photo, label: Photo, name: photo }
+      - *sample
+      - *body
+
+  - name: team
+    label: Team
+    folder: src/content/team
+    extension: json
+    create: true
+    slug: '{{slug}}'
+    identifier_field: name
+    fields:
+      - { label: Name, name: name, widget: string }
+      - { label: Role, name: role, widget: string }
+      - { label: Bio, name: bio, widget: text, required: false }
+      - { label: Order, name: order, widget: number, value_type: int, default: 10 }
+      - { <<: *photo, label: Portrait, name: photo }
+      - { label: Still to be confirmed, name: placeholder, widget: boolean, default: false }

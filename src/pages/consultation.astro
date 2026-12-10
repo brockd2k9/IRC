@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import SiteForm from '@/components/SiteForm.astro';
+import Field from '@/components/Field.astro';
+import { getSite, telHref } from '@/lib/site';
+const site = await getSite();
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order).map((s) => s.data.title);
+const classes = ['Super Late Model', 'Crate Late Model', 'Limited Late Model', 'Modified', 'Sportsman', 'Street Stock', 'Other'];
+const f = 'consult';
+---
+<Base title="Consultation" description="Request a setup consultation from Innovator Race Cars. Tell us about the car, the class and the problem, and attach photos or video.">
+  <PageHead kicker="Consultation" title="Setup consultation" intro="Tell us about the car and what it is doing. The more specific you are, the more useful the answer." />
+  <section class="section on-paper">
+    <div class="wrap layout">
+      <aside class="info stack" style="--gap:2.25rem">
+        <div>
+          <p class="kicker"><b>How it works</b></p>
+          <ol class="steps">
+            <li><span class="mono">01</span><div><h2 class="h4">Send the details</h2><p class="muted">Car, class, track and the problem in your own words.</p></div></li>
+            <li><span class="mono">02</span><div><h2 class="h4">We review it</h2><p class="muted">We look at what you sent, including any photos or video.</p></div></li>
+            <li><span class="mono">03</span><div><h2 class="h4">We get back to you</h2><p class="muted">With what we would check first, and whether the car needs to come to the shop.</p></div></li>
+          </ol>
+        </div>
+        <div>
+          <p class="kicker"><b>Useful to include</b></p>
+          <ul class="ticks">
+            <li>Where on the track it happens: entry, middle or exit</li>
+            <li>Track size, banking and surface condition</li>
+            <li>Your current setup sheet, if you have one</li>
+            <li>What you have already changed, and what it did</li>
+            <li>Photos of the car at ride height, and in-car or trackside video</li>
+          </ul>
+        </div>
+        <p class="notice"><span class="label">Fees and turnaround</span>Consultation pricing and response times are confirmed with you directly before any work starts. Prefer to talk? Call <a href={telHref(site.phone)}>{site.phone}</a>.</p>
+      </aside>
+
+      <div>
+        <SiteForm name="consultation" submit="Send consultation request" multipart>
+          <fieldset class="fieldset">
+            <legend>1. About you</legend>
+            <div class="form__grid">
+              <Field form={f} name="name" label="Name" required autocomplete="name" />
+              <Field form={f} name="email" label="Email" type="email" required autocomplete="email" />
+              <Field form={f} name="phone" label="Phone" type="tel" autocomplete="tel" />
+              <Field form={f} name="contact_method" label="Best way to reach you" type="select" options={['Email', 'Phone call', 'Text message']} />
+            </div>
+          </fieldset>
+          <fieldset class="fieldset">
+            <legend>2. The car</legend>
+            <div class="form__grid">
+              <Field form={f} name="racing_class" label="Racing class" type="select" required options={classes} />
+              <Field form={f} name="class_other" label="Class or series, if other" />
+              <Field form={f} name="chassis" label="Chassis builder" hint="Make of the chassis." />
+              <Field form={f} name="chassis_year" label="Chassis year" type="number" />
+              <Field form={f} name="engine" label="Engine" hint="For example: crate, open, built." />
+              <Field form={f} name="shocks" label="Shocks" hint="Brand and type on the car now." />
+              <Field form={f} name="tires" label="Tires" />
+              <Field form={f} name="track" label="Home track or next race" />
+            </div>
+          </fieldset>
+          <fieldset class="fieldset">
+            <legend>3. The problem</legend>
+            <div class="form__grid">
+              <Field form={f} name="service" label="Service you are asking about" type="select" options={[...services, 'Not sure']} />
+              <Field form={f} name="corner_phase" label="Where it happens" type="select" options={['Corner entry', 'Middle of the corner', 'Corner exit', 'Everywhere', 'Not sure']} />
+              <Field form={f} name="problem" label="Describe the problem" type="textarea" required hint="What the car does, when, and how long it has been doing it." />
+              <Field form={f} name="tried" label="What have you tried so far?" type="textarea" rows={4} />
+            </div>
+          </fieldset>
+          <fieldset class="fieldset">
+            <legend>4. Photos and video</legend>
+            <div class="field">
+              <label for={`${f}-files`}>Attachments <span class="faint">(optional)</span></label>
+              <div class="drop">
+                <input id={`${f}-files`} name="attachments" type="file" multiple accept="image/*,video/*" aria-describedby={`${f}-files-hint ${f}-files-error`} />
+                <p class="hint" id={`${f}-files-hint`}>Up to 8 photos or videos, 50 MB each. For longer video, paste a link below instead.</p>
+                <ul class="filelist" aria-live="polite"></ul>
+                <button class="btn btn--ghost btn--sm" type="button" data-clear-files hidden style="justify-self:start">Remove attachments</button>
+              </div>
+              <p class="error" id={`${f}-files-error`} aria-live="polite"></p>
+            </div>
+            <Field form={f} name="video_link" label="Link to video" type="url" placeholder="https://" hint="YouTube, Facebook, Google Drive or Dropbox link." />
+          </fieldset>
+        </SiteForm>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .info { position: sticky; top: calc(var(--header-h) + 60px); }
+  .info .kicker { margin-bottom: 12px; }
+  .steps { border-top: 1px solid var(--rule-strong); }
+  .steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .steps .mono { color: var(--accent); padding-top: 3px; }
+  .steps h2 { margin-bottom: 6px; }
+  .steps p { font-size: 0.95rem; }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .info { position: static; } }
+</style>

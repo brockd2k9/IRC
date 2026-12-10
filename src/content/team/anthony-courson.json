@@ -1,0 +1,11 @@
+{
+  "name": "Anthony Courson",
+  "role": "Owner",
+  "bio": "",
+  "order": 1,
+  "photo": {
+    "alt": "",
+    "brief": "Portrait in the shop"
+  },
+  "placeholder": true
+}

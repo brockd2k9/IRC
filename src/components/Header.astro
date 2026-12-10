@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import wordmark from '@/assets/brand/logo-wordmark.png';
+import { nav, getSite, telHref } from '@/lib/site';
+const site = await getSite();
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<header class="site-header" data-header>
+  <div class="util">
+    <div class="wrap util__in">
+      <a class="mono" href={telHref(site.phone)}>Call {site.phone}</a>
+      <ul class="util__links mono">
+        <li><a href="/shop/cart/">Cart (<span data-cart-count>0</span>)</a></li>
+        <li><a href="/login/" aria-current={isCurrent('/login/') ? 'page' : undefined}>Member Login</a></li>
+        <li><a class="util__join" href="/vault/" aria-current={isCurrent('/vault/') ? 'page' : undefined}>Join the Vault</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label={`${site.name} home`}>
+      <Image src={wordmark} alt={site.name} width={400} densities={[1, 2]} loading="eager" />
+    </a>
+    <nav class="primary" aria-label="Primary">
+      <ul>
+        {nav.filter((n) => n.href !== '/').map((n) => (
+          <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{'short' in n ? n.short : n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+      <span class="menu-btn__label">Menu</span>
+      <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+  <div class="drawer" id="mobile-menu" data-menu hidden>
+    <nav class="wrap drawer__in" aria-label="Mobile">
+      <ul class="drawer__nav">
+        {nav.map((n, i) => (
+          <li><a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{n.label}</a></li>
+        ))}
+      </ul>
+      <div class="drawer__foot">
+        <a class="btn btn--block" href="/vault/">Join the Vault</a>
+        <a class="btn btn--ghost btn--block" href="/login/">Member Login</a>
+        <div class="drawer__meta mono">
+          <a href="/shop/cart/">Cart (<span data-cart-count>0</span>)</a>
+          <a href={telHref(site.phone)}>Call {site.phone}</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 100; background: var(--ink); border-bottom: 1px solid var(--rule); }
+  .util { border-bottom: 1px solid var(--rule); background: #000; }
+  .util__in { display: flex; justify-content: space-between; align-items: center; min-height: 34px; }
+  .util a { text-decoration: none; color: var(--fog); font-size: 0.66rem; }
+  .util a:hover, .util a[aria-current] { color: var(--white); }
+  .util__links { display: flex; gap: 26px; align-items: center; }
+  .util__links .util__join { color: var(--magenta-bright); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: var(--header-h); }
+  .brand { flex: none; display: block; padding: 6px 0; }
+  .brand img { height: 60px; width: auto; }
+  .primary ul { display: flex; gap: clamp(14px, 1.55vw, 28px); }
+  .primary a { display: block; padding: 29px 0 26px; border-bottom: 3px solid transparent; text-decoration: none; font-stretch: 76%; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.055em; text-transform: uppercase; color: #dcdce0; white-space: nowrap; }
+  .primary a:hover { color: var(--white); border-color: var(--iron); }
+  .primary a[aria-current] { color: var(--white); border-color: var(--magenta); }
+  .menu-btn { display: none; align-items: center; gap: 12px; height: 44px; padding: 0 0 0 14px; background: none; border: 0; cursor: pointer; color: var(--white); }
+  .menu-btn__label { font-stretch: 76%; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.95rem; }
+  .menu-btn__icon { display: grid; gap: 6px; width: 26px; }
+  .menu-btn__icon i { display: block; height: 2px; background: currentColor; transition: transform 0.2s; }
+  .menu-btn[aria-expanded='true'] .menu-btn__icon i:first-child { transform: translateY(4px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .menu-btn__icon i:last-child { transform: translateY(-4px) rotate(-45deg); }
+  .drawer { position: fixed; inset: var(--header-h) 0 0 0; background: var(--ink); overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--rule); }
+  .drawer__in { display: flex; flex-direction: column; min-height: 100%; padding-top: 8px; padding-bottom: 32px; }
+  .drawer__nav a { display: flex; align-items: baseline; gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--rule); text-decoration: none; font-stretch: 66%; font-weight: 800; font-size: clamp(1.6rem, 7vw, 2.1rem); line-height: 1; text-transform: uppercase; }
+  .drawer__nav a .mono { color: var(--ash); font-size: 0.68rem; font-weight: 500; }
+  .drawer__nav a[aria-current] { color: var(--magenta-bright); }
+  .drawer__foot { display: grid; gap: 10px; margin-top: 28px; }
+  .drawer__meta { display: flex; justify-content: space-between; padding-top: 14px; }
+  .drawer__meta a { text-decoration: none; color: var(--fog); }
+
+  @media (max-width: 1180px) {
+    .util { display: none; }
+    .primary { display: none; }
+    .menu-btn { display: inline-flex; }
+    .brand img { height: 50px; }
+  }
+  @media (min-width: 1181px) { .drawer { display: none !important; } }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.querySelector('.menu-btn__label')!.textContent = open ? 'Close' : 'Menu';
+      // The preview banner can sit above the sticky header, so measure where the header ends.
+      menu.style.top = `${btn.closest('header')!.getBoundingClientRect().bottom}px`;
+      menu.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+    });
+    window.matchMedia('(min-width: 1181px)').addEventListener('change', (e) => e.matches && set(false));
+  }
+</script>

@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import EventRow from '@/components/EventRow.astro';
+import { fmtDate } from '@/lib/site';
+const all = (await getCollection('events')).sort((a, b) => +a.data.start - +b.data.start);
+const now = new Date();
+const upcoming = all.filter((e) => (e.data.end ?? e.data.start) >= now);
+const past = all.filter((e) => (e.data.end ?? e.data.start) < now).reverse();
+
+// Month grids for every month that has an upcoming event.
+const key = (d: Date) => `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+const months = [...new Set(upcoming.map((e) => key(e.data.start)))].slice(0, 6).map((k) => {
+  const [y, m] = k.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m, 1));
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const cells: (null | { day: number; events: typeof upcoming })[] = Array(first.getUTCDay()).fill(null);
+  for (let d = 1; d <= days; d++) {
+    const dayStart = Date.UTC(y, m, d);
+    const dayEnd = dayStart + 86400000;
+    cells.push({ day: d, events: upcoming.filter((e) => +e.data.start < dayEnd && +(e.data.end ?? e.data.start) >= dayStart) });
+  }
+  return { label: fmtDate(first, { month: 'long', year: 'numeric' }), cells };
+});
+const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+---
+<Base title="Events" description="Where Innovator Race Cars will be: race nights, clinics and shop days, with dates and locations.">
+  <PageHead kicker="Events" title="Events" intro="Race nights, clinics and shop days. Dates and locations are confirmed here first." />
+
+  <section class="section on-paper">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>01</b><span>Calendar</span></p><h2 class="h2">Upcoming</h2></div>{upcoming.some((e) => e.data.sample) && <p class="mono faint">Sample entries shown until the schedule is added</p>}</div>
+      {upcoming.length === 0 ? <p class="muted">No upcoming events are listed right now.</p> : (
+        <div class="cal-layout">
+          <div class="months">
+            {months.map((mo) => (
+              <table class="month">
+                <caption class="h4">{mo.label}</caption>
+                <thead><tr>{dow.map((d) => <th scope="col" class="mono"><abbr title={d}>{d[0]}</abbr></th>)}</tr></thead>
+                <tbody>
+                  {Array.from({ length: Math.ceil(mo.cells.length / 7) }, (_, r) => (
+                    <tr>{Array.from({ length: 7 }, (_, c) => {
+                      const cell = mo.cells[r * 7 + c];
+                      if (!cell) return <td></td>;
+                      const ev = cell.events[0];
+                      return <td class:list={{ has: !!ev }}>{ev ? <a href={`/events/${ev.id}/`} title={cell.events.map((e) => e.data.title).join(', ')}>{cell.day}<span class="sr-only">: {cell.events.map((e) => e.data.title).join(', ')}</span></a> : cell.day}</td>;
+                    })}</tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+          </div>
+          <ul class="rows">{upcoming.map((e) => <EventRow event={e} />)}</ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>02</b><span>Archive</span></p><h2 class="h2">Past events</h2></div></div>
+      {past.length ? <ul class="rows">{past.map((e) => <EventRow event={e} past />)}</ul> : <p class="muted">Past events will be listed here.</p>}
+    </div>
+  </section>
+</Base>
+<style>
+  .cal-layout { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
+  .months { display: grid; gap: 32px; position: sticky; top: calc(var(--header-h) + 60px); }
+  .month { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .month caption { text-align: left; font-weight: 800; font-stretch: 68%; text-transform: uppercase; padding-bottom: 10px; border-bottom: 1px solid var(--rule-strong); }
+  .month th { padding: 10px 0 6px; color: var(--fg-faint); font-weight: 500; font-size: 0.62rem; }
+  .month th abbr { text-decoration: none; }
+  .month td { text-align: center; padding: 0; height: 36px; font-family: var(--font-mono); font-size: 0.76rem; color: var(--fg-faint); }
+  .month td.has a { display: grid; place-items: center; width: 100%; height: 32px; background: var(--ink); color: var(--white); text-decoration: none; font-weight: 500; }
+  .month td.has a:hover { background: var(--magenta); color: #000; }
+  @media (max-width: 900px) { .cal-layout { grid-template-columns: minmax(0, 1fr); } .months { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+  @media (max-width: 520px) { .months { grid-template-columns: minmax(0, 1fr); } }
+</style>

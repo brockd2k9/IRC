@@ -1,0 +1,20 @@
+{
+  "heroKicker": "Chassis · Shocks · Setup",
+  "heroHeading": "Make the car do what you asked it to.",
+  "heroText": "Innovator Race Cars works on the parts of a race car that decide how it drives: chassis geometry, shocks, springs and the setup that ties them together.",
+  "introHeading": "A race shop that explains its work.",
+  "introText": [
+    "Most setup problems come down to a handful of measurements that were never checked. We check them, show you what we found, and tell you plainly what we would change and why.",
+    "The same approach runs through our videos and the Innovator Academy: fundamentals first, then the fine tuning."
+  ],
+  "heroPhoto": {
+    "alt": "",
+    "brief": "Hero photo: the car on track or in the shop, wide, landscape"
+  },
+  "introPhoto": {
+    "alt": "",
+    "brief": "Shop photo: car on the scales or setup pad"
+  },
+  "vaultHeading": "The Innovator Race Cars Vault",
+  "vaultText": "The Vault is the members area we are building: the full video library, longer technical sessions and Academy course material in one place. Membership is not open yet. Join the list and we will tell you when it is."
+}

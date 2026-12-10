@@ -1,0 +1,39 @@
+{
+  "intro": "Innovator Race Cars is a race shop focused on chassis setup, shocks and springs.",
+  "history": {
+    "heading": "History",
+    "placeholder": true,
+    "text": [
+      "Company history to be written by Innovator Race Cars: when the shop started, where it is based and how it got here."
+    ]
+  },
+  "philosophy": {
+    "heading": "How we work",
+    "placeholder": false,
+    "points": [
+      {
+        "title": "Measure first",
+        "text": "A setup change is a guess until the car has been measured. We start with what the car actually is, not what the sheet says it should be."
+      },
+      {
+        "title": "Explain the change",
+        "text": "You should leave knowing what was changed, why, and what to look for on track. That is the reason we film so much of what we do."
+      },
+      {
+        "title": "Fundamentals before tricks",
+        "text": "Square, free, and repeatable comes before anything clever. Most speed is found in getting the basics exactly right."
+      }
+    ]
+  },
+  "experience": {
+    "heading": "Experience",
+    "placeholder": true,
+    "text": [
+      "Experience to be written by Innovator Race Cars: classes worked on, years in the sport, and background of the people doing the work."
+    ]
+  },
+  "photo": {
+    "alt": "",
+    "brief": "About photo: the shop, exterior or working floor"
+  }
+}

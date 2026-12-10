@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Tag from './Tag.astro';
+import { fmtDate } from '@/lib/site';
+interface Props { event: CollectionEntry<'events'>; past?: boolean }
+const { event, past = false } = Astro.props;
+const e = event.data;
+const place = [e.venue, [e.city, e.region].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+---
+<li class:list={['row erow', { 'erow--past': past }]}>
+  <time class="erow__date" datetime={e.start.toISOString()}>
+    <span class="erow__day">{fmtDate(e.start, { day: '2-digit' })}</span>
+    <span class="mono">{fmtDate(e.start, { month: 'short', year: 'numeric' })}</span>
+  </time>
+  <div>
+    <h3 class="h3"><a href={`/events/${event.id}/`}>{e.title}</a></h3>
+    <p class="muted erow__place">{place || 'Location to be announced'}</p>
+  </div>
+  <div class="tags erow__tags">
+    <Tag label={e.type} />
+    {e.sample && <Tag kind="sample" />}
+  </div>
+  <a class="arrow erow__link" href={`/events/${event.id}/`}>Details<span class="sr-only">: {e.title}</span></a>
+</li>
+<style>
+  .erow { grid-template-columns: 120px minmax(0, 1fr) auto auto; align-items: center; }
+  .erow__date { display: grid; gap: 2px; }
+  .erow__day { font-stretch: 62%; font-weight: 900; font-size: 3.2rem; line-height: 0.85; }
+  .erow__date .mono { color: var(--fg-faint); }
+  .erow h3 a { text-decoration: none; }
+  .erow__place { margin-top: 6px; font-size: 0.95rem; }
+  .erow--past .erow__day { color: var(--fg-faint); }
+  @media (max-width: 760px) {
+    .erow { grid-template-columns: 84px minmax(0, 1fr); }
+    .erow__day { font-size: 2.6rem; }
+    .erow__tags, .erow__link { grid-column: 2; justify-self: start; }
+  }
+</style>

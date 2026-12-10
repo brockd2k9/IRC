@@ -1,0 +1,12 @@
+---
+interface Props { index?: string; kicker: string; title: string; level?: 'h1' | 'h2'; id?: string }
+const { index, kicker, title, level = 'h2', id } = Astro.props;
+const H = level;
+---
+<div class="head">
+  <div>
+    <p class="kicker">{index && <b>{index}</b>}<span>{kicker}</span></p>
+    <H class="h2" id={id}>{title}</H>
+  </div>
+  {Astro.slots.has('default') && <div class="head__aside"><slot /></div>}
+</div>

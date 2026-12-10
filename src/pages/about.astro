@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import Photo from '@/components/Photo.astro';
+import Tag from '@/components/Tag.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { getPage } from '@/lib/site';
+const about = await getPage('about');
+const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+---
+<Base title="About" description="About Innovator Race Cars: how the shop works, the people behind it and what we believe about setting up a race car.">
+  <PageHead kicker="About" title="About the shop" intro={about.intro} />
+
+  <section class="section section--tight">
+    <div class="wrap"><Photo photo={about.photo} ratio="21 / 8" sizes="100vw" widths={[800, 1400, 2000, 2640]} loading="eager" /></div>
+  </section>
+
+  <section class="section on-paper">
+    <div class="wrap split">
+      <div>
+        <p class="kicker"><b>01</b><span>{about.history.heading}</span></p>
+        <h2 class="h2">Where it started</h2>
+      </div>
+      <div class="stack">
+        {about.history.placeholder && <Tag kind="sample" label="Placeholder · to be written" />}
+        <div class:list={['prose', { 'placeholder-copy': about.history.placeholder }]}>{about.history.text.map((t: string) => <p>{t}</p>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>02</b><span>Philosophy</span></p><h2 class="h2">{about.philosophy.heading}</h2></div></div>
+      <ol class="grid cols-3 beliefs">
+        {about.philosophy.points.map((p: any, i: number) => (
+          <li>
+            <span class="beliefs__n">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="h3">{p.title}</h3>
+            <p class="muted">{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section on-paper">
+    <div class="wrap split">
+      <div>
+        <p class="kicker"><b>03</b><span>{about.experience.heading}</span></p>
+        <h2 class="h2">What we have worked on</h2>
+      </div>
+      <div class="stack">
+        {about.experience.placeholder && <Tag kind="sample" label="Placeholder · to be written" />}
+        <div class:list={['prose', { 'placeholder-copy': about.experience.placeholder }]}>{about.experience.text.map((t: string) => <p>{t}</p>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-paper same">
+    <div class="wrap">
+      <div class="head"><div><p class="kicker"><b>04</b><span>Team</span></p><h2 class="h2">The people</h2></div></div>
+      <ul class="grid cols-4 team">
+        {team.map((m) => (
+          <li class="stack" style="--gap:12px">
+            <Photo photo={m.data.photo} ratio="4 / 5" label="Portrait" sizes="(min-width: 1000px) 25vw, 50vw" />
+            <div class="card__meta"><span class="mono faint">{m.data.role}</span>{m.data.placeholder && <Tag kind="sample" label="To confirm" />}</div>
+            <h3 class="h3">{m.data.name}</h3>
+            <p class:list={['muted', { faint: !m.data.bio }]}>{m.data.bio || 'Bio to be added.'}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .beliefs li { border-top: 1px solid var(--rule-strong); padding-top: 18px; display: grid; gap: 14px; align-content: start; }
+  .beliefs__n { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); letter-spacing: 0.09em; }
+  .team p { font-size: 0.95rem; }
+</style>

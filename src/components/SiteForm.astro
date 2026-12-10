@@ -1,0 +1,24 @@
+---
+/**
+ * Wrapper for every form on the site. Validation and submission live in
+ * src/scripts/forms.ts. When no endpoint is configured the form validates and
+ * then tells the visitor plainly that it is not connected. Nothing is faked.
+ */
+import { formsEndpoint, getSite, telHref } from '@/lib/site';
+interface Props { name: string; submit?: string; endpoint?: string; note?: string; multipart?: boolean }
+const { name, submit = 'Send', endpoint = formsEndpoint, note, multipart = false } = Astro.props;
+const site = await getSite();
+---
+<form class="form" data-form={name} data-endpoint={endpoint} method="post" action={endpoint || undefined} enctype={multipart ? 'multipart/form-data' : undefined} novalidate>
+  <input type="hidden" name="form" value={name} />
+  <div class="hp" aria-hidden="true"><label>Leave this field empty <input type="text" name="company_website" tabindex="-1" autocomplete="off" /></label></div>
+  <slot />
+  {!endpoint && (
+    <p class="notice"><span class="label">Not yet configured</span>This form is not connected to an inbox yet. It checks your entries but does not send. To reach us now, call <a href={telHref(site.phone)}>{site.phone}</a>.</p>
+  )}
+  <div class="form__status" role="status" aria-live="polite" tabindex="-1"></div>
+  <div class="form__foot">
+    <button class="btn" type="submit">{submit}</button>
+    <small>{note ?? 'Fields marked * are required.'}</small>
+  </div>
+</form>

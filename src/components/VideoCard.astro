@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from './Photo.astro';
+import Tag from './Tag.astro';
+import { videoCategories } from '@/content.config';
+interface Props { video: CollectionEntry<'videos'>; ratio?: string; large?: boolean }
+const { video, ratio = '16 / 9', large = false } = Astro.props;
+const v = video.data;
+const cat = videoCategories.find((c) => c.slug === v.category)!;
+const members = v.access === 'members';
+---
+<article class:list={['card vcard', { 'vcard--large': large }]} data-access={v.access}>
+  <div class="vcard__thumb">
+    <Photo photo={v.thumbnail} ratio={ratio} label="Thumbnail" sizes={large ? '(min-width: 1000px) 60vw, 100vw' : '(min-width: 1000px) 30vw, 100vw'} />
+    <span class="vcard__play" aria-hidden="true">{members ? 'Locked' : 'Play'}</span>
+  </div>
+  <div class="card__meta">
+    <a class="mono faint" href={`/media/${cat.slug}/`}>{cat.label}</a>
+    <span class="tags">
+      {v.sample && <Tag kind="sample" />}
+      <Tag kind={members ? 'members' : 'public'} />
+    </span>
+  </div>
+  <h3 class:list={['card__title', large ? 'h3' : 'h4']}>{v.title}</h3>
+  {v.summary && <p>{v.summary}</p>}
+  {members ? (
+    <p class="mono faint">Available in the Vault when membership opens. <a href="/vault/">Join the list</a></p>
+  ) : v.url ? (
+    <a class="arrow" href={v.url} target="_blank" rel="noopener noreferrer">Watch<span class="sr-only"> {v.title} (opens in a new tab)</span></a>
+  ) : (
+    <p class="mono faint">Video link not added yet</p>
+  )}
+</article>
+<style>
+  .vcard__thumb { position: relative; }
+  .vcard__play { position: absolute; left: 0; bottom: 0; background: var(--ink); color: var(--white); font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.09em; text-transform: uppercase; padding: 7px 11px; }
+  .vcard[data-access='members'] .vcard__play { background: var(--magenta); color: #000; }
+  .vcard .arrow { align-self: flex-start; }
+  .vcard a.mono { text-decoration: none; }
+  .vcard p.mono { font-size: 0.68rem; }
+</style>

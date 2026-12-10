@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHead from '@/components/PageHead.astro';
+import Photo from '@/components/Photo.astro';
+import Tag from '@/components/Tag.astro';
+import { fmtDate } from '@/lib/site';
+export async function getStaticPaths() {
+  return (await getCollection('events')).map((event) => ({ params: { slug: event.id }, props: { event } }));
+}
+const { event } = Astro.props;
+const e = event.data;
+const { Content } = await render(event);
+const isPast = (e.end ?? e.start) < new Date();
+const time = (d: Date) => fmtDate(d, { hour: 'numeric', minute: '2-digit' });
+const day = (d: Date) => fmtDate(d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const place = [e.venue, e.city, e.region].filter(Boolean).join(', ');
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Event', name: e.title, startDate: e.start.toISOString().slice(0, 19),
+  ...(e.end ? { endDate: e.end.toISOString().slice(0, 19) } : {}),
+  location: { '@type': 'Place', name: e.venue, address: [e.city, e.region].filter(Boolean).join(', ') },
+};
+---
+<Base title={e.title} description={e.summary || `${e.title}, ${day(e.start)}.`} jsonLd={e.sample ? undefined : jsonLd} noindex={e.sample}>
+  <PageHead kicker={isPast ? 'Past event' : 'Upcoming event'} title={e.title} intro={e.summary} crumb={{ href: '/events/', label: 'Events' }} />
+  <section class="section on-paper">
+    <div class="wrap split split--rev">
+      <div class="stack" style="--gap:2rem">
+        <Photo photo={e.photo} ratio="16 / 9" sizes="(min-width: 820px) 58vw, 100vw" loading="eager" />
+        <div class="prose"><Content /></div>
+      </div>
+      <aside class="stack" aria-label="Event details">
+        <div class="tags"><Tag kind="solid" label={e.type} />{isPast && <Tag label="Past" />}{e.sample && <Tag kind="sample" label="Sample event" />}</div>
+        <dl class="dl">
+          <dt class="mono">Date</dt><dd>{day(e.start)}{e.end && fmtDate(e.end, { day: 'numeric' }) !== fmtDate(e.start, { day: 'numeric' }) && <> to {day(e.end)}</>}</dd>
+          <dt class="mono">Time</dt><dd>{time(e.start)}</dd>
+          <dt class="mono">Venue</dt><dd>{e.venue || 'To be announced'}</dd>
+          <dt class="mono">Location</dt><dd>{[e.city, e.region].filter(Boolean).join(', ') || 'To be announced'}</dd>
+        </dl>
+        <div class="btn-row">
+          {!isPast && <a class="btn" href={`/events/${event.id}.ics`} download>Add to calendar</a>}
+          {!e.sample && place && <a class="btn btn--ghost" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`} target="_blank" rel="noopener noreferrer">Directions<span class="sr-only"> (opens in a new tab)</span></a>}
+          {e.url && <a class="btn btn--ghost" href={e.url} target="_blank" rel="noopener noreferrer">Event website</a>}
+        </div>
+        {e.sample && <p class="mono faint">Directions appear once a real venue is entered.</p>}
+      </aside>
+    </div>
+  </section>
+</Base>
