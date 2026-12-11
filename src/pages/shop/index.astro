@@ -6,8 +6,8 @@ import ProductCard from '@/components/ProductCard.astro';
 const products = await getCollection('products');
 const categories = [...new Set(products.map((p) => p.data.category))].sort();
 ---
-<Base title="Shop" description="Innovator Race Cars merchandise: apparel, headwear and decals.">
-  <PageHead kicker="Shop" title="Shop" intro="Innovator Race Cars apparel, hats and decals." />
+<Base title="Shop" description="Innovator Race Cars merchandise: T-shirts and hoodies.">
+  <PageHead kicker="Shop" title="Shop" intro="Innovator Race Cars T-shirts and hoodies, printed to order." />
   <section class="section">
     <div class="wrap">
       <p class="notice" style="margin-bottom:36px"><span class="label">Not yet configured</span><strong>Online ordering is not open.</strong> You can browse, build a cart and send it to us as an order request. Payment, shipping and stock levels will be connected in the next phase.</p>

@@ -262,6 +262,15 @@ collections:
         fields:
           - { label: Option name, name: name, widget: string }
           - { label: Choices, name: values, widget: list, field: { label: Choice, name: value, widget: string } }
+      - label: Price by choice
+        name: optionPrices
+        widget: list
+        required: false
+        hint: Only needed when some choices (e.g. larger sizes) cost more than the base price.
+        fields:
+          - { label: Choice, name: value, widget: string }
+          - { label: Price in cents, name: priceCents, widget: number, value_type: int }
+      - { label: Printify product ID, name: externalProductId, widget: string, required: false }
       - { label: Show on home page, name: featured, widget: boolean, default: false }
       - { label: Available, name: available, widget: boolean, default: false }
       - { <<: *photo, label: Main photo, name: photo }

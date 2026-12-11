@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Photo from './Photo.astro';
 import Tag from './Tag.astro';
-import { fmtPrice } from '@/lib/site';
+import { fmtFromPrice } from '@/lib/site';
 interface Props { product: CollectionEntry<'products'> }
 const { product } = Astro.props;
 const p = product.data;
@@ -14,5 +14,5 @@ const p = product.data;
     {p.sample && <Tag kind="sample" />}
   </div>
   <h3 class="h4 card__title">{p.title}</h3>
-  <p class="mono">{fmtPrice(p.priceCents)}</p>
+  <p class="mono">{fmtFromPrice(p)}</p>
 </a>

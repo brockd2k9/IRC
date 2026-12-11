@@ -141,6 +141,8 @@ const products = defineCollection({
     /** Future: id of this product at the payment/commerce provider. */
     externalProductId: z.string().optional(),
     options: z.array(z.object({ name: z.string(), values: z.array(z.string()) })).default([]),
+    /** Price per option choice (e.g. per size) when it differs from `priceCents`. */
+    optionPrices: z.array(z.object({ value: z.string(), priceCents: z.number().int().positive() })).default([]),
     featured: z.boolean().default(false),
     available: z.boolean().default(false),
     photo,

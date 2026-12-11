@@ -16,7 +16,7 @@ import PageHead from '@/components/PageHead.astro';
         <h2 class="h3" id="sum-h">Summary</h2>
         <dl class="dl">
           <dt class="mono">Items</dt><dd data-cart-count>0</dd>
-          <dt class="mono">Subtotal</dt><dd>Prices to be set</dd>
+          <dt class="mono">Subtotal</dt><dd data-cart-subtotal>$0.00</dd>
           <dt class="mono">Shipping</dt><dd>Not yet configured</dd>
         </dl>
         <button class="btn btn--block" type="button" disabled aria-describedby="co-note">Checkout</button>
@@ -44,7 +44,9 @@ import PageHead from '@/components/PageHead.astro';
   @media (max-width: 820px) { .cart { grid-template-columns: minmax(0, 1fr); } :global(.line) { grid-template-columns: minmax(0, 1fr) auto; } :global(.line .remove) { grid-column: 1 / -1; justify-self: start; } }
 </style>
 <script>
-  import { read, setQty, clear } from '@/scripts/cart.ts';
+  import { read, setQty, clear, subtotal } from '@/scripts/cart.ts';
+  import { fmtPrice } from '@/lib/price';
+  const sub = document.querySelector<HTMLElement>('[data-cart-subtotal]')!;
   const list = document.querySelector<HTMLElement>('[data-cart-lines]')!;
   const empty = document.querySelector<HTMLElement>('[data-cart-empty]')!;
   const clearBtn = document.querySelector<HTMLButtonElement>('[data-cart-clear]')!;
@@ -68,7 +70,8 @@ import PageHead from '@/components/PageHead.astro';
       const h = el('h3', { class: 'h4' });
       h.append(el('a', { href: `/shop/${l.slug}/` }, l.title));
       info.append(h);
-      if (l.option) info.append(el('p', { class: 'mono faint' }, l.option));
+      const detail = [l.option, l.priceCents ? `${fmtPrice(l.priceCents)} each` : ''].filter(Boolean).join(' · ');
+      if (detail) info.append(el('p', { class: 'mono faint' }, detail));
       const qty = el('div', { class: 'qty', role: 'group', 'aria-label': `Quantity for ${l.title}` });
       const minus = el('button', { type: 'button', 'aria-label': 'Decrease quantity' }, '−');
       const out = el('output', {}, String(l.qty));
@@ -81,7 +84,9 @@ import PageHead from '@/components/PageHead.astro';
       li.append(info, qty, remove);
       list.append(li);
     });
-    const message = lines.length ? 'I would like to order:\n' + lines.map((l) => `- ${l.qty} x ${l.title}${l.option ? ` (${l.option})` : ''}`).join('\n') : '';
+    const total = subtotal();
+    sub.textContent = lines.length === 0 ? '$0.00' : total ? fmtPrice(total) : 'Prices to be set';
+    const message = lines.length ? 'I would like to order:\n' + lines.map((l) => `- ${l.qty} x ${l.title}${l.option ? ` (${l.option})` : ''}${l.priceCents ? ` @ ${fmtPrice(l.priceCents)}` : ''}`).join('\n') + (total ? `\nSubtotal: ${fmtPrice(total)}` : '') : '';
     request.href = `/contact/?topic=${encodeURIComponent('Merchandise order')}${message ? `&message=${encodeURIComponent(message)}` : ''}`;
   }
   request.addEventListener('click', (e) => { if (read().length === 0) e.preventDefault(); });

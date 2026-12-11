@@ -4,7 +4,7 @@ import Base from '@/layouts/Base.astro';
 import Photo from '@/components/Photo.astro';
 import Tag from '@/components/Tag.astro';
 import ProductCard from '@/components/ProductCard.astro';
-import { fmtPrice } from '@/lib/site';
+import { fmtPrice, fmtFromPrice } from '@/lib/site';
 export async function getStaticPaths() {
   const products = await getCollection('products');
   return products.map((product) => ({ params: { slug: product.id }, props: { product, related: products.filter((p) => p.id !== product.id).slice(0, 4) } }));
@@ -12,6 +12,7 @@ export async function getStaticPaths() {
 const { product, related } = Astro.props;
 const p = product.data;
 const { Content } = await render(product);
+const prices = Object.fromEntries(p.optionPrices.map((o) => [o.value, o.priceCents]));
 ---
 <Base title={p.title} description={p.summary} noindex={p.sample}>
   <section class="section pdp">
@@ -25,9 +26,9 @@ const { Content } = await render(product);
         <div class="pdp__info stack" style="--gap:1.5rem">
           <div class="tags">{p.sample && <Tag kind="sample" label="Sample product" />}<Tag label={p.category} /></div>
           <h1 class="h1 pdp__title">{p.title}</h1>
-          <p class="pdp__price mono">{fmtPrice(p.priceCents)}</p>
+          <p class="pdp__price mono" data-price>{fmtFromPrice(p)}</p>
           <p class="lede">{p.summary}</p>
-          <form class="form" data-add-to-cart data-slug={product.id} data-title={p.title}>
+          <form class="form" data-add-to-cart data-slug={product.id} data-title={p.title} data-base-price={p.priceCents ?? ''} data-prices={JSON.stringify(prices)}>
             {p.options.map((o) => (
               <div class="field">
                 <label for={`opt-${o.name}`}>{o.name}</label>
@@ -67,12 +68,21 @@ const { Content } = await render(product);
 </style>
 <script>
   import { add } from '@/scripts/cart.ts';
+  import { fmtPrice } from '@/lib/price';
   document.querySelectorAll<HTMLFormElement>('[data-add-to-cart]').forEach((form) => {
+    const prices: Record<string, number> = JSON.parse(form.dataset.prices || '{}');
+    const base = Number(form.dataset.basePrice) || undefined;
+    const selects = Array.from(form.querySelectorAll<HTMLSelectElement>('[data-option]'));
+    const priceFor = () => selects.map((s) => prices[s.value]).find((v) => v) ?? base;
+    const priceEl = document.querySelector<HTMLElement>('[data-price]');
+    const paintPrice = () => { if (priceEl && Object.keys(prices).length) priceEl.textContent = fmtPrice(priceFor()); };
+    selects.forEach((s) => s.addEventListener('change', paintPrice));
+    paintPrice();
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const option = Array.from(form.querySelectorAll<HTMLSelectElement>('[data-option]')).map((s) => `${s.name}: ${s.value}`).join(', ');
       const qty = Math.max(1, Math.min(99, parseInt((form.elements.namedItem('qty') as HTMLInputElement).value, 10) || 1));
-      add({ slug: form.dataset.slug!, title: form.dataset.title!, option, qty });
+      add({ slug: form.dataset.slug!, title: form.dataset.title!, option, qty, priceCents: priceFor() });
       const status = form.querySelector<HTMLElement>('.form__status')!;
       status.dataset.state = 'ok';
       status.textContent = `Added ${qty} to your cart.`;
