@@ -34,7 +34,7 @@ src/
   scripts/            forms.ts (validation/submit), cart.ts, filter.ts
   styles/global.css   design tokens and shared styles
 public/admin/         Decap CMS (index.html + config.yml)
-brand-source/         original logo artwork (Illustrator/PDF)
+brand-source/         logo artwork: supplied orange logo and the original Illustrator file
 ```
 
 ## Editing content
@@ -52,7 +52,7 @@ Everything on the site comes from `src/content`. Two ways to edit:
   site. Switch it off, or delete the entry, when real content goes in.
 - A photo slot with no image renders a labelled placeholder carrying its
   "brief" (what to shoot). Upload an image in the admin and it replaces it.
-- The magenta "Preview build" banner is controlled by
+- The orange "Preview build" banner is controlled by
   `showPreviewNotice` in Site settings.
 
 ## Not yet configured
