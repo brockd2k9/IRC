@@ -3,7 +3,7 @@
  * there is no payment or inventory behind it yet. When a commerce provider is
  * connected, `checkout()` is the single place that hands the cart over.
  */
-export interface CartLine { slug: string; title: string; option: string; qty: number }
+export interface CartLine { slug: string; title: string; option: string; qty: number; priceCents?: number }
 const KEY = 'irc-cart-v1';
 
 export function read(): CartLine[] {
@@ -19,7 +19,7 @@ function write(lines: CartLine[]) {
 export function add(line: CartLine) {
   const lines = read();
   const found = lines.find((l) => l.slug === line.slug && l.option === line.option);
-  if (found) found.qty = Math.min(99, found.qty + line.qty); else lines.push(line);
+  if (found) { found.qty = Math.min(99, found.qty + line.qty); found.priceCents = line.priceCents; } else lines.push(line);
   write(lines);
 }
 export function setQty(index: number, qty: number) {
@@ -30,6 +30,8 @@ export function setQty(index: number, qty: number) {
 }
 export function clear() { write([]); }
 export const count = () => read().reduce((n, l) => n + l.qty, 0);
+/** Subtotal in cents, or undefined while any line has no price. */
+export const subtotal = () => { const lines = read(); return lines.every((l) => l.priceCents) ? lines.reduce((n, l) => n + l.priceCents! * l.qty, 0) : undefined; };
 
 function paintCount() {
   const n = count();

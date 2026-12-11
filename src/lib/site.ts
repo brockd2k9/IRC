@@ -49,6 +49,5 @@ export const telHref = (phone: string) => `tel:+1${phone.replace(/\D/g, '')}`;
 const TZ = 'UTC';
 export const fmtDate = (d: Date, opts: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', day: 'numeric' }) =>
   new Intl.DateTimeFormat('en-US', { timeZone: TZ, ...opts }).format(d);
-export const fmtPrice = (cents?: number) =>
-  cents ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100) : 'Price to be set';
+export { fmtPrice, fmtFromPrice } from './price';
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
