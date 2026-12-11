@@ -1,0 +1,17 @@
+// Cloudflare Workers config: serves the static Astro build from ./dist.
+// Workers Builds runs `npx wrangler deploy`, which runs the build below first.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "irc",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "npm run build"
+  },
+  "assets": {
+    "directory": "./dist",
+    // Matches astro.config.mjs `trailingSlash: 'always'`.
+    "html_handling": "force-trailing-slash",
+    // Unknown URLs get dist/404.html with a 404 status.
+    "not_found_handling": "404-page"
+  }
+}
